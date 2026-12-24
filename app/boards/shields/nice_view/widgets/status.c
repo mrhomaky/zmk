@@ -49,18 +49,25 @@ struct wpm_status_state {
 static void draw_top(lv_obj_t *widget, lv_color_t cbuf[], const struct status_state *state) {
     lv_obj_t *canvas = lv_obj_get_child(widget, 0);
 
-    lv_draw_label_dsc_t label_dsc;
-    init_label_dsc(&label_dsc, LVGL_FOREGROUND, &lv_font_montserrat_16, LV_TEXT_ALIGN_RIGHT);
+    lv_draw_label_dsc_t label_dsc_pct;
+    init_label_dsc(&label_dsc_pct, LVGL_FOREGROUND, &lv_font_montserrat_18, LV_TEXT_ALIGN_CENTER);
+    lv_draw_label_dsc_t label_dsc_output;
+    init_label_dsc(&label_dsc_output, LVGL_FOREGROUND, &lv_font_montserrat_16, LV_TEXT_ALIGN_CENTER);
     lv_draw_rect_dsc_t rect_black_dsc;
     init_rect_dsc(&rect_black_dsc, LVGL_BACKGROUND);
 
     // Fill background
     lv_canvas_draw_rect(canvas, 0, 0, CANVAS_SIZE, CANVAS_SIZE, &rect_black_dsc);
 
-    // Draw battery
-    draw_battery(canvas, state);
+    // Battery icon, centred horizontally (33 px wide, outline starts 2 px below y0)
+    draw_battery_at(canvas, state, (CANVAS_SIZE - 34) / 2, 5);
 
-    // Draw output status
+    // Battery percentage, centred
+    char battery_text[8] = {};
+    snprintf(battery_text, sizeof(battery_text), "%d%%", state->battery);
+    lv_canvas_draw_text(canvas, 0, 22, CANVAS_SIZE, &label_dsc_pct, battery_text);
+
+    // Output transport / connection glyph, centred
     char output_text[10] = {};
 
     switch (state->selected_endpoint.transport) {
@@ -80,7 +87,7 @@ static void draw_top(lv_obj_t *widget, lv_color_t cbuf[], const struct status_st
         break;
     }
 
-    lv_canvas_draw_text(canvas, 0, 0, CANVAS_SIZE, &label_dsc, output_text);
+    lv_canvas_draw_text(canvas, 0, 46, CANVAS_SIZE, &label_dsc_output, output_text);
 
     // Rotate canvas
     rotate_canvas(canvas, cbuf);
