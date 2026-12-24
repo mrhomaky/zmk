@@ -24,23 +24,28 @@ void rotate_canvas(lv_obj_t *canvas, lv_color_t cbuf[]) {
                         CANVAS_SIZE / 2, true);
 }
 
-void draw_battery(lv_obj_t *canvas, const struct status_state *state) {
+void draw_battery_at(lv_obj_t *canvas, const struct status_state *state, lv_coord_t x0,
+                     lv_coord_t y0) {
     lv_draw_rect_dsc_t rect_black_dsc;
     init_rect_dsc(&rect_black_dsc, LVGL_BACKGROUND);
     lv_draw_rect_dsc_t rect_white_dsc;
     init_rect_dsc(&rect_white_dsc, LVGL_FOREGROUND);
 
-    lv_canvas_draw_rect(canvas, 0, 2, 29, 12, &rect_white_dsc);
-    lv_canvas_draw_rect(canvas, 1, 3, 27, 10, &rect_black_dsc);
-    lv_canvas_draw_rect(canvas, 2, 4, (state->battery + 2) / 4, 8, &rect_white_dsc);
-    lv_canvas_draw_rect(canvas, 30, 5, 3, 6, &rect_white_dsc);
-    lv_canvas_draw_rect(canvas, 31, 6, 1, 4, &rect_black_dsc);
+    lv_canvas_draw_rect(canvas, x0 + 0, y0 + 2, 29, 12, &rect_white_dsc);
+    lv_canvas_draw_rect(canvas, x0 + 1, y0 + 3, 27, 10, &rect_black_dsc);
+    lv_canvas_draw_rect(canvas, x0 + 2, y0 + 4, (state->battery + 2) / 4, 8, &rect_white_dsc);
+    lv_canvas_draw_rect(canvas, x0 + 30, y0 + 5, 3, 6, &rect_white_dsc);
+    lv_canvas_draw_rect(canvas, x0 + 31, y0 + 6, 1, 4, &rect_black_dsc);
 
     if (state->charging) {
         lv_draw_img_dsc_t img_dsc;
         lv_draw_img_dsc_init(&img_dsc);
-        lv_canvas_draw_img(canvas, 9, -1, &bolt, &img_dsc);
+        lv_canvas_draw_img(canvas, x0 + 9, y0 - 1, &bolt, &img_dsc);
     }
+}
+
+void draw_battery(lv_obj_t *canvas, const struct status_state *state) {
+    draw_battery_at(canvas, state, 0, 0);
 }
 
 void init_label_dsc(lv_draw_label_dsc_t *label_dsc, lv_color_t color, const lv_font_t *font,
